@@ -15,6 +15,7 @@ class PackageController extends Controller
     public function store(Request $request)
     {
         $package = Package::create($request->all());
+        
         return response()->json($package, 201);
     }
 
