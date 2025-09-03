@@ -63,7 +63,7 @@ $customizerHidden = 'customizer-hide';
                   <input class="form-check-input" type="checkbox" id="remember-me" />
                   <label class="form-check-label" for="remember-me"> Remember Me </label>
                 </div>
-                <a href="javascript:void(0);">
+                <a href="{{ url('auth/forgot-password-basic') }}">
                   <p class="mb-0">Forgot Password?</p>
                 </a>
               </div>

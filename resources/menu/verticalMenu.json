@@ -7,10 +7,10 @@
       "slug": "pages-home"
     },
     {
-      "url": "/page-2",
+      "url": "/Client",
       "icon": "menu-icon icon-base ti tabler-file",
-      "name": "Page 2",
-      "slug": "pages-page-2"
+      "name": "Client",
+      "slug": "Client"
     },
     {
       "url": "/pages/misc-error",
