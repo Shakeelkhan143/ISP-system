@@ -11,6 +11,7 @@ class Service extends Model
     use HasFactory;
     protected $fillable = [
         'name',
+        'price',
         'description',
         'monthly_cost',
         'bandwidth_limit', // e.g., in GB

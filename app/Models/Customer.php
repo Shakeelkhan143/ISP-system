@@ -10,6 +10,17 @@ class Customer extends Model
     /** @use HasFactory<\Database\Factories\CustomerFactory> */
     use HasFactory;
 
+    protected $fillable = [
+        'name',
+        'email',
+        'cnic',
+        'phone',
+        'address',
+        'status',
+        'user_id',
+        'pakagename',
+    ];
+
         public function user()
     {
         return $this->belongsTo(User::class);

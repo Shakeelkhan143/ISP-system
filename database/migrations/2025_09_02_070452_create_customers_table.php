@@ -19,7 +19,8 @@ return new class extends Migration
         $table->string('cnic')->unique();
         $table->string('phone');
         $table->string('address');
-        $table->foreignId('package_id')->nullable()->constrained('packages')->nullOnDelete();
+        // $table->foreignId('package_id')->nullable()->constrained('packages')->nullOnDelete();
+         $table->string('pakagename');
         $table->string('status')->default('active'); // active, inactive, suspended
         $table->timestamps();
     });

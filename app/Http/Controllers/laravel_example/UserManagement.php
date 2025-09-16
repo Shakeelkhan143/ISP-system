@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\laravel_example;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +25,7 @@ class UserManagement extends Controller
     $usersUnique = $users->unique(['email']);
     $userDuplicates = $users->diff($usersUnique)->count();
 
-    return view('content.laravel-example.user-management', [
+    return view('content.user-management.user-management', [
       'totalUser' => $userCount,
       'verified' => $verified,
       'notVerified' => $notVerified,
@@ -104,7 +104,8 @@ class UserManagement extends Controller
    */
   public function create()
   {
-    //
+    // Return a view for creating a new user (replace with your actual view if needed)
+    return response()->view('content.user-management.user-create');
   }
 
   /**
@@ -125,7 +126,7 @@ class UserManagement extends Controller
       );
 
       // user updated
-      return response()->json('Updated');
+      return response('Updated');
     } else {
       // create new one if email is unique
       $userEmail = User::where('email', $request->email)->first();
@@ -137,10 +138,10 @@ class UserManagement extends Controller
         );
 
         // user created
-        return response()->json('Created');
+        return response('Created');
       } else {
         // user already exist
-        return response()->json(['message' => "already exits"], 422);
+        return response(['message' => "already exits"], 422);
       }
     }
   }
@@ -149,11 +150,16 @@ class UserManagement extends Controller
    * Display the specified resource.
    *
    * @param  int  $id
-   * @return \Illuminate\Http\Response
+   * @return \Illuminate\Http\JsonResponse
    */
-  public function show($id)
+  public function show($id): JsonResponse
   {
-    //
+    $user = User::find($id);
+    if ($user) {
+      return response()->json($user);
+    } else {
+      return response()->json(['message' => 'User not found'], 404);
+    }
   }
 
   /**
@@ -175,7 +181,18 @@ class UserManagement extends Controller
    * @param  int  $id
    * @return \Illuminate\Http\Response
    */
-  public function update(Request $request, $id) {}
+  public function update(Request $request, $id)
+  {
+    $user = User::find($id);
+    if ($user) {
+      $user->name = $request->name ?? $user->name;
+      $user->email = $request->email ?? $user->email;
+      $user->save();
+      return response('Updated');
+    } else {
+      return response(['message' => 'User not found'], 404);
+    }
+  }
 
   /**
    * Remove the specified resource from storage.
@@ -185,6 +202,11 @@ class UserManagement extends Controller
    */
   public function destroy($id)
   {
-    $users = User::where('id', $id)->delete();
+    $deleted = User::where('id', $id)->delete();
+    if ($deleted) {
+      return response('Deleted');
+    } else {
+      return response(['message' => 'User not found'], 404);
+    }
   }
 }

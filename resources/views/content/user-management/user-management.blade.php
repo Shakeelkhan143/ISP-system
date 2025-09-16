@@ -120,7 +120,7 @@
     <h5 class="card-title mb-0">Search Filter</h5>
   </div>
   <div class="card-datatable">
-    <table class="datatables-users table border-top">
+    <table class="usertable table border-top datatables-users">
       <thead>
         <tr>
           <th></th>
@@ -133,6 +133,8 @@
       </thead>
     </table>
   </div>
+
+  
   <!-- Offcanvas to add new user -->
   <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasAddUser" aria-labelledby="offcanvasAddUserLabel">
     <div class="offcanvas-header border-bottom">

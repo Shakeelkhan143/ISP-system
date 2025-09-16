@@ -13,10 +13,13 @@ return new class extends Migration
 {
     Schema::create('packages', function (Blueprint $table) {
         $table->id();
-        $table->foreignId('service_id')->constrained('services')->onDelete('cascade');
+        $table->string('servicename');
+        // $table->foreignId('service_id')->constrained('services')->onDelete('cascade');
         $table->string('name');
-        $table->foreignId('location_id');
-        $table->string('speed'); // in Mbps
+        $table->string('location');
+        // $table->foreignId('location_id')->constrained('locations')->onDelete('cascade');
+        $table->string('speed');
+        $table->string(column: 'duration'); // in Mbps
         $table->decimal('price', 10, 2);
         $table->text('description')->nullable();
         $table->timestamps();

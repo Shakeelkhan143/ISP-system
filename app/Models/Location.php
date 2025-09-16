@@ -11,6 +11,9 @@ class Location extends Model
     use HasFactory;
     protected $fillable = [
         'name',
+        'city',
+        'area',
+        'postal_code',
         'description',
     ];
  

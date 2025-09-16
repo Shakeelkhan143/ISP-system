@@ -7,10 +7,34 @@
       "slug": "pages-home"
     },
     {
-      "url": "/Client",
+      "url": "/users",
       "icon": "menu-icon icon-base ti tabler-file",
-      "name": "Client",
-      "slug": "Client"
+      "name": "User",
+      "slug": "users"
+    },
+    {
+      "url": "/customers",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Customers",
+      "slug": "customers"
+    },
+    {
+      "url": "/packages",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Packages",
+      "slug": "packages"
+    },
+    {
+      "url": "/services",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Services",
+      "slug": "services"
+    },
+    {
+      "url": "/locations",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Location",
+      "slug": "locations"
     },
     {
       "url": "/pages/misc-error",
