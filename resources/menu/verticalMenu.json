@@ -37,6 +37,12 @@
       "slug": "locations"
     },
     {
+      "url": "/payment-plans",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Payment Plans",
+      "slug": "payment-plans"
+    },
+    {
       "url": "/pages/misc-error",
       "name": "Error",
       "icon": "menu-icon icon-base ti tabler-alert-triangle",

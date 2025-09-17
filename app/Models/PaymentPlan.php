@@ -11,9 +11,10 @@ class PaymentPlan extends Model
     use HasFactory;
     protected $fillable = [
         'name',
-        'description',
-        'price',
-        'duration_days', // e.g., 30 for monthly, 365 for yearly
+        'billing_cycle', // e.g., 'monthly', 'yearly'
+        'discount_percentage',
+        'package_id', // foreign key to packages table
+
     ];
 
     public function package()

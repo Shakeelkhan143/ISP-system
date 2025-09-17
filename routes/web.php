@@ -3,6 +3,7 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\PaymentPlanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\language\LanguageController;
 use App\Http\Controllers\pages\HomePage;
@@ -41,6 +42,9 @@ Route::resource('/service-list', ServiceController::class);
 Route::get('/locations', [LocationController::class, 'LocationManagement'])->name('locations');
 Route::resource('/location-list', LocationController::class);
 
+// payment plans
+Route::get('/payment-plans', [PaymentPlanController::class, 'PaymentPlanManagement'])->name('payment-plans');
+Route::resource('/payment-plan-list', PaymentPlanController::class);
 
 
 // authentication
