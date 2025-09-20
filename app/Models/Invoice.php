@@ -11,11 +11,12 @@ class Invoice extends Model
     use HasFactory;
     protected $fillable = [
         'customer_id',
+        'package_id',
+        'invoice_date',
         'amount',
         'due_date',
+        'billing_month',
         'status', // e.g., paid, unpaid, overdue
-        'payment_method', // e.g., credit_card, bank_transfer, cash
-        'transaction_id', // from payment gateway
     ];
  
     public function customer()

@@ -16,6 +16,7 @@ use App\Http\Controllers\Crm;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\PackageController;
+use App\Http\Controllers\InvoiceController;
 
 // Main Page Route
 Route::get('/', [HomePage::class, 'index'])->name('home');
@@ -45,6 +46,15 @@ Route::resource('/location-list', LocationController::class);
 // payment plans
 Route::get('/payment-plans', [PaymentPlanController::class, 'PaymentPlanManagement'])->name('payment-plans');
 Route::resource('/payment-plan-list', PaymentPlanController::class);
+
+
+
+// Invoice Management page (view)
+Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])
+    ->name('invoices.management');
+
+// DataTables + CRUD REST resource
+Route::resource('/invoice-list', InvoiceController::class);
 
 
 // authentication
