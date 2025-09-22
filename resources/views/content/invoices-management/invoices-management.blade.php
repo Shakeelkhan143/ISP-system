@@ -35,110 +35,97 @@
 @endsection
 
 @section('content')
+{{-- Analytics Cards --}}
 <div class="row g-6 mb-6">
   <div class="col-sm-6 col-xl-3">
     <div class="card">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between">
-          <div class="content-left">
-            <span class="text-heading">Total Invoices</span>
-            <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2">{{ $totalInvoices }}</h4>
-              <p class="text-success mb-0">(100%)</p>
-            </div>
-            <small class="mb-0">All invoices</small>
+      <div class="card-body d-flex align-items-start justify-content-between">
+        <div class="content-left">
+          <span class="text-heading">Total Invoices</span>
+          <div class="d-flex align-items-center my-1">
+            <h4 class="mb-0 me-2">{{ $totalInvoices }}</h4>
+            <p class="text-success mb-0">(100%)</p>
           </div>
-          <div class="avatar">
-            <span class="avatar-initial rounded bg-label-primary">
-              <i class="icon-base ti tabler-file-invoice icon-26px"></i>
-            </span>
-          </div>
+          <small class="mb-0">All invoices</small>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-primary">
+            <i class="icon-base ti tabler-file-invoice icon-26px"></i>
+          </span>
         </div>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-xl-3">
     <div class="card">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between">
-          <div class="content-left">
-            <span class="text-heading">Paid</span>
-            <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2">{{ $paid }}</h4>
-            </div>
-            <small class="mb-0">Paid invoices</small>
+      <div class="card-body d-flex align-items-start justify-content-between">
+        <div class="content-left">
+          <span class="text-heading">Paid Invoices</span>
+          <div class="d-flex align-items-center my-1">
+            <h4 class="mb-0 me-2">{{ $paidInvoices }}</h4>
+            <p class="text-success mb-0">(+95%)</p>
           </div>
-          <div class="avatar">
-            <span class="avatar-initial rounded bg-label-success">
-              <i class="icon-base ti tabler-check icon-26px"></i>
-            </span>
-          </div>
+          <small class="mb-0">Recent analytics</small>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-success">
+            <i class="icon-base ti tabler-circle-check icon-26px"></i>
+          </span>
         </div>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-xl-3">
     <div class="card">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between">
-          <div class="content-left">
-            <span class="text-heading">Unpaid</span>
-            <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2">{{ $unpaid }}</h4>
-            </div>
-            <small class="mb-0">Unpaid invoices</small>
+      <div class="card-body d-flex align-items-start justify-content-between">
+        <div class="content-left">
+          <span class="text-heading">Unpaid Invoices</span>
+          <div class="d-flex align-items-center my-1">
+            <h4 class="mb-0 me-2">{{ $unpaidInvoices }}</h4>
+            <p class="text-danger mb-0">(+5%)</p>
           </div>
-          <div class="avatar">
-            <span class="avatar-initial rounded bg-label-danger">
-              <i class="icon-base ti tabler-x icon-26px"></i>
-            </span>
-          </div>
+          <small class="mb-0">Pending payments</small>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-warning">
+            <i class="icon-base ti tabler-alert-triangle icon-26px"></i>
+          </span>
         </div>
       </div>
     </div>
   </div>
   <div class="col-sm-6 col-xl-3">
     <div class="card">
-      <div class="card-body">
-        <div class="d-flex align-items-start justify-content-between">
-          <div class="content-left">
-            <span class="text-heading">Partial</span>
-            <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2">{{ $partial }}</h4>
-            </div>
-            <small class="mb-0">Partially paid</small>
+      <div class="card-body d-flex align-items-start justify-content-between">
+        <div class="content-left">
+          <span class="text-heading">Overdue/Pending</span>
+          <div class="d-flex align-items-center my-1">
+            
+            <p class="text-danger mb-0">(0%)</p>
           </div>
-          <div class="avatar">
-            <span class="avatar-initial rounded bg-label-warning">
-              <i class="icon-base ti tabler-alert-circle icon-26px"></i>
-            </span>
-          </div>
+          <small class="mb-0">Overdue invoices</small>
+        </div>
+        <div class="avatar">
+          <span class="avatar-initial rounded bg-label-danger">
+            <i class="icon-base ti tabler-clock icon-26px"></i>
+          </span>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Invoices List Table -->
+{{-- Invoices List Table --}}
 <div class="card">
-  <div class="card-header border-bottom d-flex justify-content-between align-items-center">
-    <h5 class="card-title mb-0">Invoices List</h5>
-    <!-- Add Invoice Button -->
-    <button
-      class="btn btn-primary add-new btn-sm"
-      type="button"
-      data-bs-toggle="offcanvas"
-      data-bs-target="#offcanvasAddInvoice">
-      <i class="ti ti-plus me-1"></i> Add Invoice
-    </button>
+  <div class="card-header border-bottom">
+    <h5 class="card-title mb-0">Search Filter</h5>
   </div>
-
   <div class="card-datatable">
     <table class="datatables-invoices table border-top">
       <thead>
         <tr>
           <th></th>
-          <th>ID</th>
+          <th>Id</th>
           <th>Customer</th>
           <th>Package</th>
           <th>Invoice Date</th>
@@ -152,7 +139,7 @@
     </table>
   </div>
 
-  <!-- Offcanvas to add/edit invoice -->
+  {{-- Offcanvas to add new invoice --}}
   <div class="offcanvas offcanvas-end" tabindex="-1" id="offcanvasAddInvoice" aria-labelledby="offcanvasAddInvoiceLabel">
     <div class="offcanvas-header border-bottom">
       <h5 id="offcanvasAddInvoiceLabel" class="offcanvas-title">Add Invoice</h5>
@@ -164,9 +151,9 @@
 
         <div class="mb-6 form-control-validation">
           <label class="form-label" for="customer_id">Customer</label>
-          <select class="form-select" name="customer_id" id="customer_id">
+          <select id="customer_id" name="customer_id" class="form-select">
             <option value="">Select Customer</option>
-            @foreach(\App\Models\Customer::all() as $customer)
+            @foreach($customers as $customer)
               <option value="{{ $customer->id }}">{{ $customer->name }}</option>
             @endforeach
           </select>
@@ -174,41 +161,40 @@
 
         <div class="mb-6 form-control-validation">
           <label class="form-label" for="package_id">Package</label>
-          <select class="form-select" name="package_id" id="package_id">
+          <select id="package_id" name="package_id" class="form-select">
             <option value="">Select Package</option>
-            @foreach(\App\Models\Package::all() as $package)
+            @foreach($packages as $package)
               <option value="{{ $package->id }}">{{ $package->name }}</option>
             @endforeach
           </select>
         </div>
 
-        <div class="mb-6">
+        <div class="mb-6 form-control-validation">
           <label class="form-label" for="invoice_date">Invoice Date</label>
-          <input type="date" class="form-control" name="invoice_date" id="invoice_date">
+          <input type="date" class="form-control" id="invoice_date" name="invoice_date" />
         </div>
 
-        <div class="mb-6">
+        <div class="mb-6 form-control-validation">
           <label class="form-label" for="due_date">Due Date</label>
-          <input type="date" class="form-control" name="due_date" id="due_date">
+          <input type="date" class="form-control" id="due_date" name="due_date" />
         </div>
 
-        <div class="mb-6">
+        <div class="mb-6 form-control-validation">
           <label class="form-label" for="billing_month">Billing Month</label>
-          <input type="text" class="form-control" name="billing_month" id="billing_month" placeholder="2025-09">
+          <input type="text" class="form-control" id="billing_month" name="billing_month" placeholder="September 2025" />
         </div>
 
-        <div class="mb-6">
+        <div class="mb-6 form-control-validation">
           <label class="form-label" for="amount">Amount</label>
-          <input type="number" class="form-control" name="amount" id="amount" placeholder="Enter amount">
+          <input type="number" class="form-control" id="amount" name="amount" placeholder="0.00" step="0.01" />
         </div>
 
         <div class="mb-6 form-control-validation">
           <label class="form-label" for="status">Status</label>
-          <select class="form-select" name="status" id="status">
-            <option value="">Select Status</option>
+          <select id="status" name="status" class="form-select">
             <option value="unpaid">Unpaid</option>
-            <option value="paid">Paid</option>
             <option value="partial">Partial</option>
+            <option value="paid">Paid</option>
           </select>
         </div>
 

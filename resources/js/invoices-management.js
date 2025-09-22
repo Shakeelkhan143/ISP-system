@@ -5,32 +5,20 @@
 
 document.addEventListener('DOMContentLoaded', function () {
   const dt_invoice_table = document.querySelector('.datatables-invoices'),
-        offCanvasEl = document.getElementById('offcanvasAddInvoice'),
-        formEl = document.getElementById('addNewInvoiceForm');
+    offCanvasForm = document.getElementById('offcanvasAddInvoice');
 
-  // CSRF token setup for AJAX
-  $.ajaxSetup({
-    headers: {
-      'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-    }
-  });
-
+  let dt_invoice;
   if (dt_invoice_table) {
-    const dt_invoice = new DataTable(dt_invoice_table, {
+    dt_invoice = new DataTable(dt_invoice_table, {
       processing: true,
       serverSide: true,
       ajax: {
         url: baseUrl + 'invoice-list',
-        dataSrc: json => {
-          json.recordsTotal = json.recordsTotal ?? 0;
-          json.recordsFiltered = json.recordsFiltered ?? 0;
-          json.data = Array.isArray(json.data) ? json.data : [];
-          return json.data;
-        }
+        dataSrc: json => Array.isArray(json.data) ? json.data : []
       },
       columns: [
         { data: 'id' },
-        { data: 'id' }, // fake_id
+        { data: 'fake_id' },
         { data: 'customer_name' },
         { data: 'package_name' },
         { data: 'invoice_date' },
@@ -38,35 +26,35 @@ document.addEventListener('DOMContentLoaded', function () {
         { data: 'billing_month' },
         { data: 'amount' },
         { data: 'status' },
-        { data: null }
+        { data: 'action' }
       ],
       columnDefs: [
         {
           className: 'control',
-          searchable: false,
           orderable: false,
-          responsivePriority: 2,
           targets: 0,
           render: () => ''
         },
         {
           targets: 1,
-          render: (data, type, full) => `<span>${full.fake_id}</span>`
+          render: (data, type, full) => full.fake_id
         },
-        { targets: 2, render: (data, type, full) => `<span>${full.customer_name ?? ''}</span>` },
-        { targets: 3, render: (data, type, full) => `<span>${full.package_name ?? ''}</span>` },
-        { targets: 4, render: (data, type, full) => `<span>${full.invoice_date}</span>` },
-        { targets: 5, render: (data, type, full) => `<span>${full.due_date}</span>` },
-        { targets: 6, render: (data, type, full) => `<span>${full.billing_month}</span>` },
-        { targets: 7, render: (data, type, full) => `<span>${full.amount}</span>` },
+        {
+          targets: 2,
+          render: (data, type, full) => `<span>${full.customer_name ?? ''}</span>`
+        },
+        {
+          targets: 3,
+          render: (data, type, full) => `<span>${full.package_name ?? ''}</span>`
+        },
         {
           targets: 8,
-          render: (data, type, full) =>
-            full.status === 'paid'
-              ? '<span class="badge bg-success">Paid</span>'
-              : full.status === 'partial'
-              ? '<span class="badge bg-warning">Partial</span>'
-              : '<span class="badge bg-danger">Unpaid</span>'
+          className: 'text-center',
+          render: (data, type, full) => {
+            if (full.status === 'paid') return '<span class="badge bg-success">Paid</span>';
+            if (full.status === 'partial') return '<span class="badge bg-warning">Partial</span>';
+            return '<span class="badge bg-danger">Unpaid</span>';
+          }
         },
         {
           targets: -1,
@@ -74,30 +62,52 @@ document.addEventListener('DOMContentLoaded', function () {
           searchable: false,
           orderable: false,
           render: (data, type, full) => `
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-4">
               <button class="btn btn-sm btn-icon edit-record" data-id="${full.id}" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAddInvoice">
-                <i class="ti ti-edit"></i>
+                <i class="icon-base ti tabler-edit icon-22px"></i>
               </button>
               <button class="btn btn-sm btn-icon delete-record" data-id="${full.id}">
-                <i class="ti ti-trash"></i>
+                <i class="icon-base ti tabler-trash icon-22px"></i>
               </button>
-            </div>
-          `
+            </div>`
         }
       ],
-      order: [[2, 'desc']],
-      responsive: true
+      order: [[1, 'desc']],
+      dom:
+        '<"row mx-2"<"col-md-2"l><"col-md-10 dt-action-buttons d-flex align-items-center justify-content-end flex-md-row flex-column mb-3 mb-md-0"Bf>>t' +
+        '<"row mx-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      language: {
+        sLengthMenu: '_MENU_',
+        search: '',
+        searchPlaceholder: 'Search Invoice'
+      },
+      buttons: [
+        {
+          text: '<i class="ti ti-plus me-0 me-sm-1 ti-xs"></i><span class="d-none d-sm-inline-block">Add Invoice</span>',
+          className: 'add-new btn btn-primary waves-effect waves-light',
+          attr: {
+            'data-bs-toggle': 'offcanvas',
+            'data-bs-target': '#offcanvasAddInvoice'
+          }
+        }
+      ]
     });
 
     // delete
-    document.addEventListener('click', e => {
+    dt_invoice_table.addEventListener('click', e => {
       if (e.target.closest('.delete-record')) {
         const id = e.target.closest('.delete-record').dataset.id;
         Swal.fire({
           title: 'Are you sure?',
+          text: 'This record will be deleted!',
           icon: 'warning',
           showCancelButton: true,
-          confirmButtonText: 'Yes, delete it!'
+          confirmButtonText: 'Yes, delete it!',
+          customClass: {
+            confirmButton: 'btn btn-primary me-3',
+            cancelButton: 'btn btn-label-secondary'
+          },
+          buttonsStyling: false
         }).then(result => {
           if (result.value) {
             fetch(`${baseUrl}invoice-list/${id}`, {
@@ -105,20 +115,16 @@ document.addEventListener('DOMContentLoaded', function () {
               headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
               }
-            }).then(() => {
-              dt_invoice.draw();
-              Swal.fire('Deleted!', 'Invoice deleted successfully', 'success');
-            });
+            }).then(() => dt_invoice.ajax.reload());
           }
         });
       }
     });
 
-    // edit
-    document.addEventListener('click', e => {
+    // edit (fill offcanvas form)
+    dt_invoice_table.addEventListener('click', e => {
       if (e.target.closest('.edit-record')) {
         const id = e.target.closest('.edit-record').dataset.id;
-        document.getElementById('offcanvasAddInvoiceLabel').innerHTML = 'Edit Invoice';
         fetch(`${baseUrl}invoice-list/${id}/edit`)
           .then(res => res.json())
           .then(data => {
@@ -133,62 +139,15 @@ document.addEventListener('DOMContentLoaded', function () {
           });
       }
     });
+  }
 
-    // reset on offcanvas hide
-    offCanvasEl.addEventListener('hidden.bs.offcanvas', function () {
-      fv.resetForm(true);
-      formEl.reset();
-      document.getElementById('invoice_id').value = '';
-      document.getElementById('offcanvasAddInvoiceLabel').innerHTML = 'Add Invoice';
-    });
-
-    // === Validation ===
-    const fv = FormValidation.formValidation(formEl, {
-      fields: {
-        customer_id: {
-          validators: { notEmpty: { message: 'Please select a customer' } }
-        },
-        package_id: {
-          validators: { notEmpty: { message: 'Please select a package' } }
-        },
-        invoice_date: {
-          validators: {
-            notEmpty: { message: 'Please enter invoice date' },
-            date: { format: 'YYYY-MM-DD', message: 'The date is not valid' }
-          }
-        },
-        due_date: {
-          validators: {
-            notEmpty: { message: 'Please enter due date' },
-            date: { format: 'YYYY-MM-DD', message: 'The date is not valid' }
-          }
-        },
-        billing_month: {
-          validators: { notEmpty: { message: 'Please enter billing month' } }
-        },
-        amount: {
-          validators: {
-            notEmpty: { message: 'Please enter amount' },
-            numeric: { message: 'Amount must be a number' }
-          }
-        },
-        status: {
-          validators: { notEmpty: { message: 'Please select status' } }
-        }
-      },
-      plugins: {
-        trigger: new FormValidation.plugins.Trigger(),
-        bootstrap5: new FormValidation.plugins.Bootstrap5({
-          eleValidClass: '',
-          rowSelector: '.mb-3' // grid کے مطابق
-        }),
-        submitButton: new FormValidation.plugins.SubmitButton(),
-        autoFocus: new FormValidation.plugins.AutoFocus()
-      }
-    }).on('core.form.valid', function () {
-      // If valid then submit
-      const formData = new FormData(formEl);
-
+  // submit add/edit — always POST to invoice-list (updateOrCreate handles it)
+  const invoiceForm = document.getElementById('addNewInvoiceForm');
+  if (invoiceForm) {
+    invoiceForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const formData = new FormData(invoiceForm);
+      // id is sent automatically because hidden input exists
       fetch(`${baseUrl}invoice-list`, {
         method: 'POST',
         headers: {
@@ -196,18 +155,28 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         body: formData
       })
-        .then(res => {
-          if (!res.ok) return res.json().then(err => Promise.reject(err));
-          return res.json();
+        .then(res => res.json())
+        .then(msg => {
+          Swal.fire({
+            icon: 'success',
+            title: msg,
+            timer: 1200,
+            showConfirmButton: false
+          });
+          bootstrap.Offcanvas.getInstance(offCanvasForm).hide();
+          if (dt_invoice) dt_invoice.ajax.reload();
+          invoiceForm.reset();
+          document.getElementById('invoice_id').value = '';
         })
-        .then(resp => {
-          Swal.fire('Success', resp, 'success');
-          dt_invoice.draw();
-          bootstrap.Offcanvas.getInstance(offCanvasEl).hide();
-        })
-        .catch(err => {
-          Swal.fire('Error', err.message || 'Validation error', 'error');
-        });
+        .catch(err => console.error(err));
+    });
+  }
+
+  // reset offcanvas on hide
+  if (offCanvasForm) {
+    offCanvasForm.addEventListener('hidden.bs.offcanvas', function () {
+      if (invoiceForm) invoiceForm.reset();
+      document.getElementById('invoice_id').value = '';
     });
   }
 });
