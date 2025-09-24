@@ -18,6 +18,7 @@ return new class extends Migration
         $table->decimal('amount', 10, 2);
         $table->enum('method', ['cash', 'bank', 'online']);
         $table->string('transaction_id')->nullable();
+        $table->string('status')->default('pending');
         $table->timestamps();
     });
 }

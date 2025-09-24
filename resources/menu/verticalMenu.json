@@ -49,6 +49,12 @@
       "slug": "invoices"
     },
     {
+      "url": "/payments",
+      "icon": "menu-icon icon-base ti tabler-file",
+      "name": "Payments",
+      "slug": "payments"
+    },
+    {
       "url": "/pages/misc-error",
       "name": "Error",
       "icon": "menu-icon icon-base ti tabler-alert-triangle",
