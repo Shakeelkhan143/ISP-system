@@ -11,13 +11,11 @@ class Device extends Model
     use HasFactory;
     protected $fillable = [
         'customer_id',
-        'device_type', // e.g., router, modem
-        'brand',
-        'model',
-        'serial_number',
-        'installation_date',
-        'warranty_expiry',
-        'status', // e.g., active, inactive, under_repair
+        'mac_address',
+        'ip_address',
+        'device_type',
+        'status',
+        
     ];
       public function customer()
     {

@@ -8,51 +8,57 @@
     },
     {
       "url": "/users",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base fas fa-user",
       "name": "User",
       "slug": "users"
     },
     {
       "url": "/customers",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base fas fa-users",
       "name": "Customers",
       "slug": "customers"
     },
     {
       "url": "/packages",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base fas fa-box",
       "name": "Packages",
       "slug": "packages"
     },
     {
       "url": "/services",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base fas fa-concierge-bell",
       "name": "Services",
       "slug": "services"
     },
     {
       "url": "/locations",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base ti tabler-map-pin",
       "name": "Location",
       "slug": "locations"
     },
     {
       "url": "/payment-plans",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base ti tabler-file-dollar",
       "name": "Payment Plans",
       "slug": "payment-plans"
     },
     {
       "url": "/invoices",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base ti tabler-file-invoice",
       "name": "Invoices",
       "slug": "invoices"
     },
     {
       "url": "/payments",
-      "icon": "menu-icon icon-base ti tabler-file",
+      "icon": "menu-icon icon-base ti tabler-cash",
       "name": "Payments",
       "slug": "payments"
+    },
+    {
+       "url": "/devices",
+       "icon": "menu-icon icon-base ti tabler-layout-grid",
+       "name": "Devices",
+       "slug": "devices"
     },
     {
       "url": "/pages/misc-error",

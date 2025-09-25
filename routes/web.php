@@ -18,6 +18,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\DeviceController;
 
 // Main Page Route
 Route::get('/', [HomePage::class, 'index'])->name('home');
@@ -58,6 +59,13 @@ Route::resource('/invoice-list', InvoiceController::class);
 // Payment Management page (view)
 Route::get('/payments', [PaymentController::class, 'PaymentManagement'])->name('payments');
 Route::resource('payment-list', PaymentController::class);
+
+// devices
+
+
+Route::get('/devices', [DeviceController::class, 'DeviceManagement'])->name('devices');
+Route::resource('/device-list', DeviceController::class);
+
 
 
 
