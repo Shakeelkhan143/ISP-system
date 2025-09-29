@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentPlanController;
+use App\Http\Controllers\UsageLogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\language\LanguageController;
 use App\Http\Controllers\pages\HomePage;
@@ -65,6 +66,10 @@ Route::resource('payment-list', PaymentController::class);
 
 Route::get('/devices', [DeviceController::class, 'DeviceManagement'])->name('devices');
 Route::resource('/device-list', DeviceController::class);
+
+// usage logs
+Route::get('/usagelogs', [UsageLogController::class, 'UsageLogManagement'])->name('usagelogs');
+Route::resource('/usagelogs-list', UsageLogController::class);
 
 
 

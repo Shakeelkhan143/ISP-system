@@ -10,10 +10,9 @@ class UsageLog extends Model
     /** @use HasFactory<\Database\Factories\UsageLogFactory> */
     use HasFactory;
     protected $fillable = [
-        'customer_id',
-        'service_id',
-        'usage_amount', // e.g., in GB
-        'logged_at',
+       'customer_id',
+       'log_date',
+       'data_used_gb'
     ];
  
     public function customer()
