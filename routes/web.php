@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\LocationController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentPlanController;
+use App\Http\Controllers\TechnicianController;
 use App\Http\Controllers\UsageLogController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\language\LanguageController;
@@ -53,6 +54,12 @@ Route::resource('/payment-plan-list', PaymentPlanController::class);
 // Invoice Management page (view)
 Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])
     ->name('invoices.management');
+
+
+// Technician Management page (view)
+Route::get('/technicians', [TechnicianController::class, 'TechnicianManagement'])->name('technicians');
+Route::resource('/technician-list', TechnicianController::class);
+
 
 // DataTables + CRUD REST resource
 Route::resource('/invoice-list', InvoiceController::class);

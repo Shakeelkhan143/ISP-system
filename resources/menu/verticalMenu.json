@@ -67,6 +67,12 @@
        "slug": "usagelogs"
     },
     {
+       "url": "/technicians",
+       "icon": "menu-icon icon-base ti tabler-file-text",
+       "name": "Technicians",
+       "slug": "technicians"
+    },
+    {
       "url": "/pages/misc-error",
       "name": "Error",
       "icon": "menu-icon icon-base ti tabler-alert-triangle",
