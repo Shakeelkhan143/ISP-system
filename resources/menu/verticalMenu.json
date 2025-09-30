@@ -73,6 +73,12 @@
        "slug": "technicians"
     },
     {
+       "url": "/supporttickets",
+       "icon": "menu-icon icon-base ti tabler-file-text",
+       "name": "Support Tickets",
+       "slug": "supporttickets"
+    },
+    {
       "url": "/pages/misc-error",
       "name": "Error",
       "icon": "menu-icon icon-base ti tabler-alert-triangle",

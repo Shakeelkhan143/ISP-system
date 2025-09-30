@@ -13,10 +13,9 @@ class SupportTicket extends Model
     protected $fillable = [
         'customer_id',
         'technician_id',
-        'issue_description',
-        'status', // e.g., open, in_progress, resolved, closed
-        'priority', // e.g., low, medium, high
-        'resolution_notes',
+        'subject',
+        'status',
+        'description',
     ];
 
     public function customer()

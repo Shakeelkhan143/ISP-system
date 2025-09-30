@@ -21,6 +21,7 @@ use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\SupportticketController;
 
 // Main Page Route
 Route::get('/', [HomePage::class, 'index'])->name('home');
@@ -59,6 +60,10 @@ Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])
 // Technician Management page (view)
 Route::get('/technicians', [TechnicianController::class, 'TechnicianManagement'])->name('technicians');
 Route::resource('/technician-list', TechnicianController::class);
+
+// Support Ticket Management page (view)
+Route::get('/supporttickets', [SupportticketController::class, 'SupportticketManagement'])->name('supporttickets');
+Route::resource('/supportticket-list', SupportticketController::class);
 
 
 // DataTables + CRUD REST resource
