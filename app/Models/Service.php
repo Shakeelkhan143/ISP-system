@@ -10,17 +10,15 @@ class Service extends Model
     /** @use HasFactory<\Database\Factories\ServiceFactory> */
     use HasFactory;
     protected $fillable = [
-        'name',
-        'price',
+        'service_name',
         'description',
-        'monthly_cost',
-        'bandwidth_limit', // e.g., in GB
-        'support_level', // e.g., basic, premium
+        'category',
+        'installation_charges',
     ];
- 
-    public function packages()
+
+    public function subscriptions()
     {
-        return $this->hasMany(Package::class);
+        return $this->hasMany(Subscription::class);
     }
 }
 

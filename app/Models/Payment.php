@@ -10,16 +10,23 @@ class Payment extends Model
     use HasFactory;
 
     protected $fillable = [
+        'customer_id',
         'invoice_id',
         'payment_date',
-        'amount',
-        'method',
-        'transaction_id',
-        'status',      // pending / verified / failed
+        'txn_id',
+        'amount_paid',
+        'payment_method',
+        'remarks',
+        'status',
     ];
 
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 }

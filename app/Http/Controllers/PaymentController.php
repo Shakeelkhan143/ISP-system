@@ -2,120 +2,144 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Payment;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\JsonResponse;
+use App\Models\Payment;
+use App\Models\Customer;
+use App\Models\Invoice;
 
 class PaymentController extends Controller
 {
     /**
-     * Show Payment Management view with summary cards.
+     * Redirect to payment-management view.
      */
     public function PaymentManagement(): View
     {
+        $payments = Payment::all();
+        $totalPayments = $payments->count();
+        $completed = Payment::where('status', 'completed')->count();
+        $pending = Payment::where('status', 'pending')->count();
+        $failed = Payment::where('status', 'failed')->count();
+
+        $customers = Customer::select('id', 'customer_name')->get();
+        $invoices = Invoice::select('id')->get();
+
         return view('content.payment-management.payment-management', [
-            'totalPayment'     => Payment::count(),
-            'verifiedPayments' => Payment::where('status', 'verified')->count(),
-            'pendingPayments'  => Payment::where('status', 'pending')->count(),
-            'failedPayments'   => Payment::where('status', 'failed')->count(),
+            'totalPayments' => $totalPayments,
+            'completed' => $completed,
+            'pending' => $pending,
+            'failed' => $failed,
+            'customers' => $customers,
+            'invoices' => $invoices,
         ]);
     }
 
     /**
-     * Return JSON for DataTables with server-side processing.
+     * Display a listing of the resource (for DataTables).
      */
     public function index(Request $request): JsonResponse
     {
-        $columns = ['id','invoice_id','payment_date','amount','method','transaction_id','status'];
+        $columns = [
+            1 => 'id',
+            2 => 'customer_id',
+            3 => 'invoice_id',
+            4 => 'payment_date',
+            5 => 'txn_id',
+            6 => 'amount_paid',
+            7 => 'payment_method',
+            8 => 'status',
+        ];
 
-        $length = $request->input('length', 10);
-        $start  = $request->input('start', 0);
-        $order  = $request->input('order', []);
-        $search = $request->input('search.value');
+        $totalData = Payment::count();
+        $totalFiltered = $totalData;
 
-        $query = Payment::query();
+        $limit = $request->input('length');
+        $start = $request->input('start');
+        $order = $columns[$request->input('order.0.column')] ?? 'id';
+        $dir = $request->input('order.0.dir') ?? 'desc';
 
-        // Search
-        if($search){
-            $query->where(function($q) use ($search) {
-                $q->where('id','like',"%{$search}%")
-                  ->orWhere('invoice_id','like',"%{$search}%")
-                  ->orWhere('amount','like',"%{$search}%")
-                  ->orWhere('method','like',"%{$search}%")
-                  ->orWhere('transaction_id','like',"%{$search}%")
-                  ->orWhere('status','like',"%{$search}%");
+        $query = Payment::with(['customer', 'invoice']);
+
+        // 🔍 Search handling
+        if (!empty($request->input('search.value'))) {
+            $search = $request->input('search.value');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('txn_id', 'LIKE', "%{$search}%")
+                    ->orWhere('payment_method', 'LIKE', "%{$search}%")
+                    ->orWhere('status', 'LIKE', "%{$search}%")
+                    ->orWhereHas('customer', function ($c) use ($search) {
+                        $c->where('name', 'LIKE', "%{$search}%");
+                    })
+                    ->orWhereHas('invoice', function ($i) use ($search) {
+                        $i->where('id', 'LIKE', "%{$search}%");
+                    });
             });
+
+            $totalFiltered = $query->count();
         }
 
-        $totalFiltered = $query->count();
+        $payments = $query
+            ->orderBy($order, $dir)
+            ->offset($start)
+            ->limit($limit)
+            ->get();
 
-        // Ordering
-        if(!empty($order)){
-            $colIndex = $order[0]['column'];
-            $dir      = $order[0]['dir'];
-            $column   = $columns[$colIndex] ?? 'id';
-            $query->orderBy($column, $dir);
-        }
+        $data = [];
+        $ids = $start;
 
-        $payments = $query->offset($start)->limit($length)->get();
-
-        $data = $payments->map(function ($p) {
-            return [
-                'id'            => $p->id,
-                'invoice_id'    => $p->invoice_id,
-                'payment_date'  => $p->payment_date,
-                'amount'        => $p->amount,
-                'method'        => $p->method,
-                'transaction_id'=> $p->transaction_id,
-                'status'        => $p->status,
-                'action'        => '', // Add HTML for action buttons if needed
+        foreach ($payments as $payment) {
+            $data[] = [
+                'id' => $payment->id,
+                'fake_id' => ++$ids,
+                'customer_name' => $payment->customer->customer_name ?? 'N/A',
+                'invoice_number' => $payment->invoice ? 'INV-' . $payment->invoice->id : 'N/A',
+                'payment_date' => $payment->payment_date ?? 'N/A',
+                'txn_id' => $payment->txn_id ?? 'N/A',
+                'amount_paid' => number_format($payment->amount_paid, 2),
+                'payment_method' => $payment->payment_method ?? 'N/A',
+                'status' => ucfirst($payment->status ?? 'N/A'),
             ];
-        })->values();
+        }
 
         return response()->json([
-            'draw'            => intval($request->input('draw')),
-            'recordsTotal'    => Payment::count(),
-            'recordsFiltered' => $totalFiltered,
-            'data'            => $data,
+            'draw' => intval($request->input('draw')),
+            'recordsTotal' => intval($totalData),
+            'recordsFiltered' => intval($totalFiltered),
+            'data' => $data,
         ]);
     }
 
     /**
-     * Store or update payment.
+     * Store or update a payment.
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request)
     {
-        $request->validate([
-            'invoice_id'    => 'required|exists:invoices,id',
-            'amount'        => 'required|numeric',
-            'status'        => 'required|in:pending,verified,failed',
-            'method'        => 'required|in:cash,bank,online',
-            'payment_date'  => 'required|date',
-            'transaction_id'=> 'nullable|string|max:255',
-        ]);
+        $paymentID = $request->id;
 
-        $payment = Payment::updateOrCreate(
-            ['id' => $request->id],
-            [
-                'invoice_id'    => $request->invoice_id,
-                'amount'        => $request->amount,
-                'status'        => $request->status,
-                'method'        => $request->get('method'),
-                'payment_date'  => $request->payment_date,
-                'transaction_id'=> $request->transaction_id,
-            ]
-        );
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Payment saved successfully.',
-            'data'    => $payment
+        $validated = $request->validate([
+            'customer_id' => 'required|exists:customers,id',
+            'invoice_id' => 'nullable|exists:invoices,id',
+            'payment_date' => 'required|date',
+            'amount_paid' => 'required|numeric|min:0',
+            'payment_method' => 'nullable|string|max:255',
+            'txn_id' => 'nullable|string|max:255',
+            'remarks' => 'nullable|string',
+            'status' => 'required|string',
         ]);
+        if ($paymentID) {
+            Payment::where('id', $paymentID)->update($validated);
+            return response()->json(['message' => 'Updated']);
+        } else {
+            Payment::create($validated);
+            return response()->json(['message' => 'Created']);
+        }
     }
 
     /**
-     * Show single payment (for edit).
+     * Edit payment (for modal form).
      */
     public function edit($id): JsonResponse
     {
@@ -126,12 +150,9 @@ class PaymentController extends Controller
     /**
      * Delete payment.
      */
-    public function destroy($id): JsonResponse
+    public function destroy($id)
     {
-        Payment::findOrFail($id)->delete();
-        return response()->json([
-            'success' => true,
-            'message' => 'Payment deleted successfully.'
-        ]);
+        Payment::where('id', $id)->delete();
+        return response()->json('Deleted');
     }
 }

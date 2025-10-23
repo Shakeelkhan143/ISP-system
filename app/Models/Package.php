@@ -10,28 +10,20 @@ class Package extends Model
     use HasFactory;
 
     protected $fillable = [
-        'servicename',
-        'name',
-        'location',
-        'speed',
-        'duration',
-        'price',
+        'package_name',
         'description',
+        'category',
+        'area',
+        'speed',
+        'data_limit',
+        'monthly_fee',
     ];
 
     /**
      * Package belongs to a Service
      */
-    public function service()
+    public function subscriptions()
     {
-        return $this->belongsTo(Service::class);
-    }
-
-    /**
-     * Package belongs to a Location
-     */
-    public function location()
-    {
-        return $this->belongsTo(Location::class);
+        return $this->hasMany(Subscription::class);
     }
 }

@@ -22,6 +22,8 @@ use App\Http\Controllers\PackageController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\SupportticketController;
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\InventoryController;
 
 // Main Page Route
 Route::get('/', [HomePage::class, 'index'])->name('home');
@@ -44,44 +46,33 @@ Route::get('/packages', [PackageController::class, 'PackageManagement'])->name('
 Route::get('/services', [ServiceController::class, 'ServiceManagement'])->name('services');
 Route::resource('/service-list', ServiceController::class);
 
-// location
-Route::get('/locations', [LocationController::class, 'LocationManagement'])->name('locations');
-Route::resource('/location-list', LocationController::class);
+// subscriptions
 
-// payment plans
-Route::get('/payment-plans', [PaymentPlanController::class, 'PaymentPlanManagement'])->name('payment-plans');
-Route::resource('/payment-plan-list', PaymentPlanController::class);
+Route::get('/subscriptions', [SubscriptionController::class, 'SubscriptionManagement'])->name('subscriptions');
+Route::resource('/subscription-list', SubscriptionController::class);
+
+
 
 // Invoice Management page (view)
-Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])
-    ->name('invoices.management');
-
-
-// Technician Management page (view)
-Route::get('/technicians', [TechnicianController::class, 'TechnicianManagement'])->name('technicians');
-Route::resource('/technician-list', TechnicianController::class);
-
-// Support Ticket Management page (view)
-Route::get('/supporttickets', [SupportticketController::class, 'SupportticketManagement'])->name('supporttickets');
-Route::resource('/supportticket-list', SupportticketController::class);
-
-
-// DataTables + CRUD REST resource
+Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])->name('invoices');
 Route::resource('/invoice-list', InvoiceController::class);
 
+
 // Payment Management page (view)
-Route::get('/payments', [PaymentController::class, 'PaymentManagement'])->name('payments');
-Route::resource('payment-list', PaymentController::class);
+Route::get('/payments', [PaymentController::class, 'PaymentManagement'])->name('payments.management');
 
-// devices
+// DataTables + CRUD
+Route::resource('/payment-list', PaymentController::class);
 
 
-Route::get('/devices', [DeviceController::class, 'DeviceManagement'])->name('devices');
-Route::resource('/device-list', DeviceController::class);
 
-// usage logs
-Route::get('/usagelogs', [UsageLogController::class, 'UsageLogManagement'])->name('usagelogs');
-Route::resource('/usagelogs-list', UsageLogController::class);
+// Inventory Management Page
+// routes/web.php
+Route::get('/inventory', [InventoryController::class, 'InventoryManagement'])->name('inventory.management');
+
+// DataTable Ajax Route
+Route::resource('/inventory-list', InventoryController::class);
+
 
 
 

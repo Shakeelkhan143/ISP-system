@@ -11,24 +11,26 @@ class Invoice extends Model
     use HasFactory;
     protected $fillable = [
         'customer_id',
-        'package_id',
+        'subscription_id',
         'invoice_date',
-        'amount',
+        'billing_period',
+        'package_fee',
+        'additional_charges',
+        'total_amount',
         'due_date',
-        'billing_month',
-        'status', // e.g., paid, unpaid, overdue
+        'status',
     ];
  
-    public function customer()
+     public function subscription()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(Subscription::class);
     }
 
-    public function package()
-    {
-        return $this->belongsTo(Package::class);
-    }
+    public function customer() {
+    return $this->belongsTo(Customer::class);
+}
 
+    // 🔗 An invoice has many payments
     public function payments()
     {
         return $this->hasMany(Payment::class);

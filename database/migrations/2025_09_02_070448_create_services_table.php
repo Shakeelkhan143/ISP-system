@@ -12,12 +12,14 @@ return new class extends Migration
     public function up()
 {
     Schema::create('services', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('price');
-        $table->text('description')->nullable();
-        $table->timestamps();
-    });
+    $table->id();
+    $table->string('service_name');
+    $table->text('description')->nullable();
+    $table->string('category')->nullable();
+    $table->decimal('installation_charges', 10, 2)->nullable();
+    $table->timestamps();
+});
+
 }
 
     /**

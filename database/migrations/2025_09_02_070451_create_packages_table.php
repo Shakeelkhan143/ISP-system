@@ -12,18 +12,17 @@ return new class extends Migration
    public function up()
 {
     Schema::create('packages', function (Blueprint $table) {
-        $table->id();
-        $table->string('servicename');
-        // $table->foreignId('service_id')->constrained('services')->onDelete('cascade');
-        $table->string('name');
-        $table->string('location');
-        // $table->foreignId('location_id')->constrained('locations')->onDelete('cascade');
-        $table->string('speed');
-        $table->string(column: 'duration'); // in Mbps
-        $table->decimal('price', 10, 2);
-        $table->text('description')->nullable();
-        $table->timestamps();
-    });
+    $table->id();
+    $table->string('package_name');
+    $table->text('description')->nullable();
+    $table->string('category')->nullable();
+    $table->string('area')->nullable();
+    $table->string('speed')->nullable();
+    $table->string('data_limit')->nullable();
+    $table->decimal('monthly_fee', 10, 2);
+    $table->timestamps();
+});
+
 }
 
     /**

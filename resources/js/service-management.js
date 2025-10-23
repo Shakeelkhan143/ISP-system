@@ -1,20 +1,29 @@
+/**
+ * Page Service management
+ */
 'use strict';
 
-document.addEventListener('DOMContentLoaded', function () {
-  const dt_service_table = document.querySelector('.datatables-services');
-  const offCanvasForm = document.getElementById('offcanvasAddService');
+document.addEventListener('DOMContentLoaded', function (e) {
+  let borderColor, bodyBg, headingColor;
 
-  // CSRF meta should exist in HTML: <meta name="csrf-token" content="{{ csrf_token() }}">
+  borderColor = config.colors.borderColor;
+  bodyBg = config.colors.bodyBg;
+  headingColor = config.colors.headingColor;
+
+  // Variable declaration for table
+  const dt_service_table = document.querySelector('.datatables-services'),
+    serviceView = baseUrl + 'app/service/view/details',
+    offCanvasForm = document.getElementById('offcanvasAddService');
+
+  // ajax setup
   $.ajaxSetup({
     headers: {
       'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
     }
   });
 
-  let dt_service;
-
   if (dt_service_table) {
-    dt_service = new DataTable(dt_service_table, {
+    const dt_service = new DataTable(dt_service_table, {
       processing: true,
       serverSide: true,
       ajax: {
@@ -27,43 +36,109 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       },
       columns: [
-        { data: 'id' },
-        { data: 'id' },
-        { data: 'name' },
-        { data: 'price' },
+        { data: 'id' }, // responsive control
+        { data: 'id' }, // counter 1..n
+        { data: 'service_name' },
         { data: 'description' },
-        { data: null }
+        { data: 'category' },
+        { data: 'installation_charges' },
+        { data: null } // action buttons
       ],
       columnDefs: [
-        { className: 'control', searchable: false, orderable: false, responsivePriority: 2, targets: 0, render: () => '' },
-        { searchable: false, orderable: false, targets: 1, render: (data, type, full) => `<span>${full.fake_id}</span>` },
-        { targets: 2, responsivePriority: 4, render: (data, type, full) => `<span class="fw-medium">${full.name}</span>` },
-        { targets: 3, render: (data, type, full) => `<span>${full.price}</span>` },
-        { targets: 4, render: (data, type, full) => `<span>${full.description || ''}</span>` },
         {
-          targets: -1, title: 'Actions', searchable: false, orderable: false,
-          render: (data, type, full) => `
-              <div class="d-flex align-items-center gap-4">
+          className: 'control',
+          searchable: false,
+          orderable: false,
+          responsivePriority: 2,
+          targets: 0,
+          render: function () {
+            return '';
+          }
+        },
+        {
+          targets: 1,
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full, meta) {
+            return `<span>${meta.row + 1}</span>`; // 1 to n counter
+          }
+        },
+        {
+          targets: 2,
+          responsivePriority: 4,
+          render: function (data, type, full) {
+            const { service_name } = full;
+            const stateNum = Math.floor(Math.random() * 6);
+            const states = ['success', 'danger', 'warning', 'info', 'dark', 'primary'];
+            const state = states[stateNum];
+            const initials = (service_name.match(/\b\w/g) || []).join('').substring(0, 2).toUpperCase();
+            const avatar = `<span class="avatar-initial rounded-circle bg-label-${state}">${initials}</span>`;
+            return `
+              <div class="d-flex justify-content-start align-items-center service-name">
+                <div class="avatar-wrapper">
+                  <div class="avatar avatar-sm me-4">${avatar}</div>
+                </div>
+                <div class="d-flex flex-column">
+                  <a href="${serviceView}" class="text-truncate text-heading">
+                    <span class="fw-medium">${service_name}</span>
+                  </a>
+                </div>
+              </div>`;
+          }
+        },
+        {
+          targets: 3,
+          render: function (data, type, full) {
+            return `<span class="text-truncate">${full.description || '—'}</span>`;
+          }
+        },
+        {
+          targets: 4,
+          render: function (data, type, full) {
+            return `<span class="badge bg-label-primary">${full.category || '—'}</span>`;
+          }
+        },
+        {
+          targets: 5,
+          className: 'text-center',
+          render: function (data, type, full) {
+            return full.installation_charges || '<span class="text-muted">Unlimited</span>';
+          }
+        },
+        {
+          targets: -1,
+          title: 'Actions',
+          searchable: false,
+          orderable: false,
+          render: function (data, type, full) {
+            return `
+              <div class="d-flex align-items-center gap-3">
                 <button class="btn btn-sm btn-icon edit-record" data-id="${full.id}" data-bs-toggle="offcanvas" data-bs-target="#offcanvasAddService">
                   <i class="icon-base ti tabler-edit icon-22px"></i>
                 </button>
                 <button class="btn btn-sm btn-icon delete-record" data-id="${full.id}">
                   <i class="icon-base ti tabler-trash icon-22px"></i>
                 </button>
-              </div>`
+              </div>`;
+          }
         }
       ],
-      order: [[2, 'desc']],
+      order: [[2, 'asc']],
+      displayLength: 7,
       layout: {
-        topStart: {
-          rowClass: 'row m-3 my-0 justify-content-between',
-          features: [{ pageLength: { menu: [7, 10, 20, 50, 70, 100], text: '_MENU_' } }]
-        },
         topEnd: {
           features: [
-            { search: { placeholder: 'Search Service', text: '_INPUT_' } },
+            {
+              search: { placeholder: 'Search Service', text: '_INPUT_' }
+            },
             {
               buttons: [
+                {
+                  extend: 'collection',
+                  className: 'btn btn-label-secondary dropdown-toggle me-2',
+                  text: '<i class="icon-base ti tabler-upload me-2 icon-sm"></i>Export',
+                  buttons: ['print', 'csv', 'excel', 'pdf', 'copy']
+                },
                 {
                   text: '<i class="icon-base ti tabler-plus icon-sm me-0 me-sm-2"></i><span class="d-none d-sm-inline-block">Add New Service</span>',
                   className: 'add-new btn btn-primary',
@@ -73,16 +148,20 @@ document.addEventListener('DOMContentLoaded', function () {
             }
           ]
         },
-        bottomStart: { rowClass: 'row mx-3 justify-content-between', features: [{ info: { text: 'Showing _START_ to _END_ of _TOTAL_ entries' } }] },
+        bottomStart: {
+          rowClass: 'row mx-3 justify-content-between',
+          features: [
+            { info: { text: 'Showing _START_ to _END_ of _TOTAL_ entries' } }
+          ]
+        },
         bottomEnd: 'paging'
       },
-      displayLength: 7,
       language: {
         paginate: {
-          first: '<i class="icon-base ti tabler-chevrons-left scaleX-n1-rtl icon-18px"></i>',
-          last: '<i class="icon-base ti tabler-chevrons-right scaleX-n1-rtl icon-18px"></i>',
-          next: '<i class="icon-base ti tabler-chevron-right scaleX-n1-rtl icon-18px"></i>',
-          previous: '<i class="icon-base ti tabler-chevron-left scaleX-n1-rtl icon-18px"></i>'
+          first: '<i class="icon-base ti tabler-chevrons-left icon-18px"></i>',
+          last: '<i class="icon-base ti tabler-chevrons-right icon-18px"></i>',
+          next: '<i class="icon-base ti tabler-chevron-right icon-18px"></i>',
+          previous: '<i class="icon-base ti tabler-chevron-left icon-18px"></i>'
         }
       },
       responsive: true,
@@ -91,12 +170,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    // Delete
+    // Delete Record
     document.addEventListener('click', function (e) {
       if (e.target.closest('.delete-record')) {
-        const service_id = e.target.closest('.delete-record').dataset.id;
-        const dtrModal = document.querySelector('.dtr-bs-modal.show');
-        if (dtrModal) bootstrap.Modal.getInstance(dtrModal).hide();
+        const deleteBtn = e.target.closest('.delete-record');
+        const service_id = deleteBtn.dataset.id;
 
         Swal.fire({
           title: 'Are you sure?',
@@ -106,145 +184,69 @@ document.addEventListener('DOMContentLoaded', function () {
           confirmButtonText: 'Yes, delete it!',
           customClass: { confirmButton: 'btn btn-primary me-3', cancelButton: 'btn btn-label-secondary' },
           buttonsStyling: false
-        }).then(result => {
+        }).then(function (result) {
           if (result.value) {
-            fetch(`${baseUrl}service-list/${service_id}`, {
-              method: 'DELETE',
-              headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-              }
-            })
-              .then(async response => {
-                const contentType = response.headers.get('content-type') || '';
-                const data = contentType.includes('application/json') ? await response.json() : { raw: await response.text() };
-                if (!response.ok) {
-                  console.error('Delete failed', response.status, data);
-                  throw new Error((data && data.message) ? data.message : 'Delete failed');
-                }
-                return data;
-              })
-              .then(() => {
-                dt_service && dt_service.draw();
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: 'The service has been deleted!', customClass: { confirmButton: 'btn btn-success' } });
-              })
-              .catch(err => {
-                console.error(err);
-                Swal.fire({ title: 'Error!', text: 'Could not delete. Check console and server logs.', icon: 'error' });
-              });
+            fetch(`${baseUrl}service-list/${service_id}`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'), 'Content-Type': 'application/json' } })
+              .then(res => res.ok ? dt_service.draw() : null)
+              .then(() => Swal.fire({ icon: 'success', title: 'Deleted!', text: 'Service deleted successfully!', customClass: { confirmButton: 'btn btn-success' } }))
+              .catch(err => console.log(err));
           }
         });
       }
     });
 
-    // Edit record
+    // Edit Record
     document.addEventListener('click', function (e) {
       if (e.target.closest('.edit-record')) {
         const service_id = e.target.closest('.edit-record').dataset.id;
-        const dtrModal = document.querySelector('.dtr-bs-modal.show');
-        if (dtrModal) bootstrap.Modal.getInstance(dtrModal).hide();
-
         document.getElementById('offcanvasAddServiceLabel').innerHTML = 'Edit Service';
-
-        fetch(`${baseUrl}service-list/${service_id}/edit`, { headers: { 'Accept': 'application/json' } })
-          .then(resp => resp.json())
+        fetch(`${baseUrl}service-list/${service_id}/edit`)
+          .then(res => res.json())
           .then(data => {
-            // NOTE: make sure form inputs have name attributes matching controller expectations (see checklist)
             document.getElementById('service_id').value = data.id;
-            document.getElementById('add-service-name').value = data.name;
-            document.getElementById('add-service-price').value = data.price;
-            document.getElementById('add-service-description').value = data.description;
-          })
-          .catch(err => console.error('Edit fetch error:', err));
+            document.getElementById('service_name').value = data.service_name;
+            document.getElementById('description').value = data.description;
+            document.getElementById('category').value = data.category;
+            document.getElementById('installation_charges').value = data.installation_charges || 'Unlimited';
+          });
       }
     });
 
-    document.querySelector('.add-new')?.addEventListener('click', function () {
-      // ensure the hidden input name is 'id' (see checklist)
+    // Add New Service
+    const addNewBtn = document.querySelector('.add-new');
+    if (addNewBtn) addNewBtn.addEventListener('click', function () {
       document.getElementById('service_id').value = '';
       document.getElementById('offcanvasAddServiceLabel').innerHTML = 'Add Service';
     });
-  }
 
-  // form validation + submit
-  const addNewServiceForm = document.getElementById('addNewServiceForm');
-  if (addNewServiceForm) {
-    const fv = FormValidation.formValidation(addNewServiceForm, {
-      fields: {
-        name: { validators: { notEmpty: { message: 'Please enter service name' } } },
-        price: { validators: { notEmpty: { message: 'Please enter price' } } }
-      },
-      plugins: {
-        trigger: new FormValidation.plugins.Trigger(),
-        bootstrap5: new FormValidation.plugins.Bootstrap5({ eleValidClass: '', rowSelector: '.mb-6' }),
-        submitButton: new FormValidation.plugins.SubmitButton(),
-        autoFocus: new FormValidation.plugins.AutoFocus()
-      }
-    }).on('core.form.valid', function () {
-      const formData = new FormData(addNewServiceForm);
-      const searchParams = new URLSearchParams();
-      formData.forEach((value, key) => searchParams.append(key, value));
-
-      fetch(`${baseUrl}service-list`, {
-        method: 'POST',
-        headers: {
-          'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-          'Accept': 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded'
+    // Form Validation & Submit
+    const addNewServiceForm = document.getElementById('addNewServiceForm');
+    if (addNewServiceForm) {
+      const fv = FormValidation.formValidation(addNewServiceForm, {
+        fields: {
+          service_name: { validators: { notEmpty: { message: 'Please enter service name' } } },
+          category: { validators: { notEmpty: { message: 'Please enter category' } } }
         },
-        body: searchParams.toString()
-      })
-        .then(async response => {
-          const contentType = response.headers.get('content-type') || '';
-          const data = contentType.includes('application/json') ? await response.json() : { raw: await response.text() };
+        plugins: { trigger: new FormValidation.plugins.Trigger(), bootstrap5: new FormValidation.plugins.Bootstrap5({ eleValidClass: '', rowSelector: '.mb-6' }), submitButton: new FormValidation.plugins.SubmitButton(), autoFocus: new FormValidation.plugins.AutoFocus() }
+      }).on('core.form.valid', function () {
+        const formData = new FormData(addNewServiceForm);
+        const formObj = {};
+        formData.forEach((v, k) => formObj[k] = v);
 
-          if (!response.ok) {
-            // log full response for debugging
-            console.error('Save failed', response.status, data);
+        const method = formObj.service_id ? 'PUT' : 'POST';
+        const url = formObj.service_id ? `${baseUrl}service-list/${formObj.service_id}` : `${baseUrl}service-list`;
 
-            if (response.status === 422) {
-              // validation or duplicate or custom message
-              const message = data.message ?? (data.errors ? Object.values(data.errors).flat()[0] : 'Validation failed');
-              throw new Error('validation:' + message);
-            }
+        fetch(url, { method, headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(formObj).toString() })
+          .then(res => res.text())
+          .then(status => {
+            dt_service.draw();
+            const offcanvasInstance = bootstrap.Offcanvas.getInstance(offCanvasForm);
+            offcanvasInstance && offcanvasInstance.hide();
+            Swal.fire({ icon: 'success', title: `Successfully ${status}!`, text: `Service ${status} successfully.`, customClass: { confirmButton: 'btn btn-success' } });
+          });
+      });
 
-            if (response.status === 419) {
-              throw new Error('csrf');
-            }
-
-            const serverMsg = data.message || data.error || data.raw || 'Unknown server error';
-            throw new Error('server:' + serverMsg);
-          }
-
-          return data;
-        })
-        .then(data => {
-          const statusText = data.status || data.message || 'Saved';
-          dt_service && dt_service.draw();
-          const offcanvasInstance = bootstrap.Offcanvas.getInstance(offCanvasForm);
-          offcanvasInstance && offcanvasInstance.hide();
-          Swal.fire({ icon: 'success', title: `Successfully ${statusText}!`, text: `Service ${statusText} Successfully.`, customClass: { confirmButton: 'btn btn-success' } });
-        })
-        .catch(err => {
-          const offcanvasInstance = bootstrap.Offcanvas.getInstance(offCanvasForm);
-          offcanvasInstance && offcanvasInstance.hide();
-          console.error('Submit error:', err);
-
-          if (err.message && err.message.startsWith('validation:')) {
-            Swal.fire({ title: 'Validation Error', text: err.message.replace('validation:', ''), icon: 'error' });
-          } else if (err.message === 'csrf') {
-            Swal.fire({ title: 'CSRF Error', text: 'CSRF token mismatch. Refresh the page and try again.', icon: 'error' });
-          } else if (err.message && err.message.startsWith('server:')) {
-            Swal.fire({ title: 'Server Error', text: err.message.replace('server:', ''), icon: 'error' });
-          } else {
-            Swal.fire({ title: 'Error!', text: 'Something went wrong. Check browser console, Network tab and storage/logs/laravel.log', icon: 'error' });
-          }
-        });
-    });
-
-    offCanvasForm.addEventListener('hidden.bs.offcanvas', function () {
-      fv.resetForm(true);
-    });
+      offCanvasForm.addEventListener('hidden.bs.offcanvas', function () { fv.resetForm(true); });
+    }
   }
 });

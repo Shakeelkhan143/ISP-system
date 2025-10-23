@@ -31,16 +31,10 @@
       "slug": "services"
     },
     {
-      "url": "/locations",
-      "icon": "menu-icon icon-base ti tabler-map-pin",
-      "name": "Location",
-      "slug": "locations"
-    },
-    {
-      "url": "/payment-plans",
-      "icon": "menu-icon icon-base ti tabler-file-dollar",
-      "name": "Payment Plans",
-      "slug": "payment-plans"
+      "url": "/subscriptions",
+      "icon": "menu-icon icon-base ti tabler-credit-card",
+      "name": "Subscriptions",
+      "slug": "subscriptions"
     },
     {
       "url": "/invoices",
@@ -55,49 +49,10 @@
       "slug": "payments"
     },
     {
-       "url": "/devices",
-       "icon": "menu-icon icon-base ti tabler-layout-grid",
-       "name": "Devices",
-       "slug": "devices"
-    },
-    {
-       "url": "/usagelogs",
-       "icon": "menu-icon icon-base ti tabler-file-text",
-       "name": "Usage Logs",
-       "slug": "usagelogs"
-    },
-    {
-       "url": "/technicians",
-       "icon": "menu-icon icon-base ti tabler-file-text",
-       "name": "Technicians",
-       "slug": "technicians"
-    },
-    {
-       "url": "/supporttickets",
-       "icon": "menu-icon icon-base ti tabler-file-text",
-       "name": "Support Tickets",
-       "slug": "supporttickets"
-    },
-    {
-      "url": "/pages/misc-error",
-      "name": "Error",
-      "icon": "menu-icon icon-base ti tabler-alert-triangle",
-      "slug": "pages-misc-error",
-      "target": "_blank"
-    },
-    {
-      "url": "/auth/login-basic",
-      "name": "Login",
-      "icon": "menu-icon icon-base ti tabler-login",
-      "slug": "auth-login-basic",
-      "target": "_blank"
-    },
-    {
-      "url": "/auth/register-basic",
-      "name": "Register",
-      "icon": "menu-icon icon-base ti tabler-user",
-      "slug": "auth-register-basic",
-      "target": "_blank"
+      "url": "/inventory",
+      "icon": "menu-icon icon-base ti tabler-box-seam",
+      "name": "Inventory",
+      "slug": "inventory"
     }
   ]
 }
