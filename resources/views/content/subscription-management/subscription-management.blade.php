@@ -1,3 +1,4 @@
+
 @extends('layouts/layoutMaster')
 
 @section('title', 'Subscription Management')
@@ -42,16 +43,16 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
           <div class="content-left">
-            <span class="text-heading">Total Subscriptions</span>
+            <span class="text-heading">Subscriptions</span>
             <div class="d-flex align-items-center my-1">
               <h4 class="mb-0 me-2">{{ $totalSubscriptions ?? 0 }}</h4>
               <p class="text-success mb-0">(100%)</p>
             </div>
-            <small class="mb-0">All active & inactive plans</small>
+            <small class="mb-0">Total subscriptions</small>
           </div>
           <div class="avatar">
             <span class="avatar-initial rounded bg-label-primary">
-              <i class="ti ti-receipt icon-26px"></i>
+              <i class="icon-base ti tabler-list-details icon-26px"></i>
             </span>
           </div>
         </div>
@@ -64,16 +65,16 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
           <div class="content-left">
-            <span class="text-heading">Active Subscriptions</span>
+            <span class="text-heading">Active</span>
             <div class="d-flex align-items-center my-1">
               <h4 class="mb-0 me-2">{{ $activeSubscriptions ?? 0 }}</h4>
-              <p class="text-success mb-0">(+80%)</p>
+              <p class="text-success mb-0">(+90%)</p>
             </div>
-            <small class="mb-0">Currently running plans</small>
+            <small class="mb-0">Currently active</small>
           </div>
           <div class="avatar">
             <span class="avatar-initial rounded bg-label-success">
-              <i class="ti ti-checks icon-26px"></i>
+              <i class="icon-base ti tabler-check icon-26px"></i>
             </span>
           </div>
         </div>
@@ -86,16 +87,16 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
           <div class="content-left">
-            <span class="text-heading">Expired Subscriptions</span>
+            <span class="text-heading">Expired</span>
             <div class="d-flex align-items-center my-1">
               <h4 class="mb-0 me-2">{{ $expiredSubscriptions ?? 0 }}</h4>
               <p class="text-danger mb-0">(-10%)</p>
             </div>
-            <small class="mb-0">Ended or cancelled plans</small>
+            <small class="mb-0">Expired subscriptions</small>
           </div>
           <div class="avatar">
-            <span class="avatar-initial rounded bg-label-danger">
-              <i class="ti ti-clock-exclamation icon-26px"></i>
+            <span class="avatar-initial rounded bg-label-warning">
+              <i class="icon-base ti tabler-clock icon-26px"></i>
             </span>
           </div>
         </div>
@@ -108,16 +109,16 @@
       <div class="card-body">
         <div class="d-flex align-items-start justify-content-between">
           <div class="content-left">
-            <span class="text-heading">Pending Renewals</span>
+            <span class="text-heading">Pending</span>
             <div class="d-flex align-items-center my-1">
-              <h4 class="mb-0 me-2">{{ $pendingRenewals ?? 0 }}</h4>
-              <p class="text-warning mb-0">(5%)</p>
+              <h4 class="mb-0 me-2">{{ $pendingSubscriptions ?? 0 }}</h4>
+              <p class="text-muted mb-0">(0%)</p>
             </div>
-            <small class="mb-0">Awaiting confirmation</small>
+            <small class="mb-0">Pending verification</small>
           </div>
           <div class="avatar">
-            <span class="avatar-initial rounded bg-label-warning">
-              <i class="ti ti-refresh icon-26px"></i>
+            <span class="avatar-initial rounded bg-label-info">
+              <i class="icon-base ti tabler-hourglass icon-26px"></i>
             </span>
           </div>
         </div>
@@ -130,9 +131,7 @@
 <div class="card">
   <div class="card-header border-bottom d-flex align-items-center justify-content-between">
     <h5 class="card-title mb-0">Subscription List</h5>
-    <div>
-    
-    </div>
+    <div></div>
   </div>
 
   <div class="card-datatable">
@@ -172,7 +171,6 @@
             <option value="">Select Customer</option>
             @if(isset($customers) && $customers->count())
               @foreach($customers as $customer)
-                {{-- If your customers table doesn't have 'name', controller must provide name (see earlier advice) --}}
                 <option value="{{ $customer->id }}">{{ $customer->customer_name}}</option>
               @endforeach
             @endif
@@ -268,3 +266,46 @@
 </div>
 
 @endsection
+
+@push('scripts')
+<script>
+  const baseUrl = "{{ url('/') }}/";
+
+  // When package is selected, get its price
+  $('#add-package').on('change', function() {
+    const packageId = $(this).val();
+
+    if (packageId) {
+      $.ajax({
+        url: baseUrl + 'packages/' + packageId + '/price',
+        type: 'GET',
+        success: function(response) {
+          if (response.price) {
+            $('#add-package-price').val(response.price);
+            $('#add-final-price').val(response.price);
+          }
+        },
+        error: function() {
+          Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: 'Unable to fetch package price.',
+            customClass: { confirmButton: 'btn btn-danger' }
+          });
+        }
+      });
+    } else {
+      $('#add-package-price').val('');
+      $('#add-final-price').val('');
+    }
+  });
+
+  // Auto-calculate final price after discount
+  $('#add-discount').on('input', function() {
+    const packagePrice = parseFloat($('#add-package-price').val()) || 0;
+    const discount = parseFloat($(this).val()) || 0;
+    const finalPrice = packagePrice - discount;
+    $('#add-final-price').val(finalPrice > 0 ? finalPrice.toFixed(2) : 0);
+  });
+</script>
+@endpush

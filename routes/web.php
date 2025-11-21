@@ -24,17 +24,23 @@ use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\SupportticketController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\AreaController;
 
-// Main Page Route
-Route::get('/', [HomePage::class, 'index'])->name('home');
+// ...existing code...
+
+// Add this import:
+use App\Http\Controllers\Dashboard\Analytics as DashboardAnalytics;
+
+// ...existing code...
+
+Route::get('/', [DashboardAnalytics::class, 'index'])->name('dashboard');
+Route::get('/dashboard/analytics', [DashboardAnalytics::class, 'index'])->name('dashboard-analytics');
 Route::resource('/user-list', UserController::class);
 Route::get('/users', [UserController::class, 'UserManagement'])->name('users');
 
 // customer
 Route::resource('/customer-list', CustomerController::class);
 Route::get('/customers', [CustomerController::class, 'CustomerManagement'])->name('customers');
-
-
 
 // Resource routes for CRUD (index, store, edit, update, destroy)
 Route::resource('/package-list', PackageController::class);
@@ -47,16 +53,14 @@ Route::get('/services', [ServiceController::class, 'ServiceManagement'])->name('
 Route::resource('/service-list', ServiceController::class);
 
 // subscriptions
-
 Route::get('/subscriptions', [SubscriptionController::class, 'SubscriptionManagement'])->name('subscriptions');
 Route::resource('/subscription-list', SubscriptionController::class);
-
-
+// auto load the pakcge price 
+Route::get('/packages/{id}/price', [SubscriptionController::class, 'getPrice']);
 
 // Invoice Management page (view)
 Route::get('/invoices', [InvoiceController::class, 'InvoiceManagement'])->name('invoices');
 Route::resource('/invoice-list', InvoiceController::class);
-
 
 // Payment Management page (view)
 Route::get('/payments', [PaymentController::class, 'PaymentManagement'])->name('payments.management');
@@ -64,14 +68,44 @@ Route::get('/payments', [PaymentController::class, 'PaymentManagement'])->name('
 // DataTables + CRUD
 Route::resource('/payment-list', PaymentController::class);
 
-
-
 // Inventory Management Page
-// routes/web.php
 Route::get('/inventory', [InventoryController::class, 'InventoryManagement'])->name('inventory.management');
 
 // DataTable Ajax Route
 Route::resource('/inventory-list', InventoryController::class);
+
+// ✅ Start Easypaisa online payment
+Route::post('/payment/initiate', [PaymentController::class, 'initiatePayment'])
+    ->name('payment.initiate');
+
+// ✅ Easypaisa callback route (EasyPaisa will send status here)
+Route::post('/payment/callback', [PaymentController::class, 'paymentCallback'])
+    ->name('payment.callback');
+
+Route::get('/pay/easypaisa', [App\Http\Controllers\PaymentController::class, 'redirectToEasyPaisa'])
+     ->name('payment.easypaisa');
+
+Route::get('/pay/easypaisa/callback', [App\Http\Controllers\PaymentController::class, 'easyPaisaCallback'])
+     ->name('payment.easypaisa.callback');
+
+
+
+// DataTable CRUD (resource route)
+Route::resource('/technician-list', TechnicianController::class);
+
+// Technician Management Page (DataTable view)
+Route::get('/technicians', [TechnicianController::class, 'TechnicianManagement'])
+    ->name('technicians');
+
+// Duplicate check for technician
+Route::post('/technician/check-duplicate', [TechnicianController::class, 'checkDuplicate'])
+    ->name('technician.check-duplicate');
+
+
+
+Route::resource('/area-list', AreaController::class);
+Route::get('/areas', [AreaController::class, 'AreaManagement'])->name('areas');
+
 
 
 

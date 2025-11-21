@@ -18,6 +18,8 @@ class Payment extends Model
         'payment_method',
         'remarks',
         'status',
+        'order_ref',     // ✅ ADDED
+        'paid_at',       // ✅ ADDED
     ];
 
     public function invoice()

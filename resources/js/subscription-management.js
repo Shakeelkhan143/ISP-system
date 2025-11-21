@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', function (e) {
 
   // Variable declaration for table
   const dt_subscription_table = document.querySelector('.datatables-subscriptions'),
-    subscriptionView = baseUrl + 'app/subscription/view', // adjust if you have a specific view route
+    subscriptionView = baseUrl + 'app/subscription/view',
     offCanvasForm = document.getElementById('offcanvasAddSubscription');
 
-  // Select2 initialization (if you use select2 for selects)
+  // Select2 initialization
   var select2 = $('.select2');
   if (select2.length) {
     var $this = select2;
@@ -34,6 +34,37 @@ document.addEventListener('DOMContentLoaded', function (e) {
     }
   });
 
+  // ✅ Auto-load package price when user selects a package
+  $('#add-package').on('change', function () {
+    const packageId = $(this).val();
+
+    if (packageId) {
+      $.ajax({
+        url: baseUrl + 'packages/' + packageId + '/price',
+        method: 'GET',
+        success: function (response) {
+          if (response.price) {
+            $('#add-package-price').val(response.price);
+            $('#add-final-price').val(response.price); // optional: auto-fill final price too
+          }
+        },
+        error: function () {
+          $('#add-package-price').val('');
+          $('#add-final-price').val('');
+          Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: 'Unable to load package price.',
+            customClass: { confirmButton: 'btn btn-danger' }
+          });
+        }
+      });
+    } else {
+      $('#add-package-price').val('');
+      $('#add-final-price').val('');
+    }
+  });
+
   // Subscriptions datatable
   if (dt_subscription_table) {
     const dt_subscription = new DataTable(dt_subscription_table, {
@@ -42,25 +73,16 @@ document.addEventListener('DOMContentLoaded', function (e) {
       ajax: {
         url: baseUrl + 'subscription-list',
         dataSrc: function (json) {
-          // Ensure recordsTotal and recordsFiltered are numeric and not undefined/null
-          if (typeof json.recordsTotal !== 'number') {
-            json.recordsTotal = 0;
-          }
-          if (typeof json.recordsFiltered !== 'number') {
-            json.recordsFiltered = 0;
-          }
-
-          // Fallback for empty data to avoid pagination NaN issue
+          if (typeof json.recordsTotal !== 'number') json.recordsTotal = 0;
+          if (typeof json.recordsFiltered !== 'number') json.recordsFiltered = 0;
           json.data = Array.isArray(json.data) ? json.data : [];
-
           return json.data;
         }
       },
       columns: [
-        // columns according to JSON returned by your controller
         { data: 'id' },
-        { data: 'id' }, // fake_id column (display index)
-        { data: 'customer_name' }, // will render like name with avatar
+        { data: 'id' },
+        { data: 'customer_name' },
         { data: 'package_name' },
         { data: 'service_name' },
         { data: 'type' },
@@ -159,8 +181,8 @@ document.addEventListener('DOMContentLoaded', function (e) {
           }
         },
         {
-          // Status
-          targets: 8,
+          // Status (fixed target index)
+          targets: 7,
           className: 'text-center',
           render: function (data, type, full, meta) {
             const status = full['status'] ?? 'active';
@@ -174,8 +196,8 @@ document.addEventListener('DOMContentLoaded', function (e) {
           }
         },
         {
-          // Final Price
-          targets: 7,
+          // Final Price (fixed target index)
+          targets: 8,
           render: function (data, type, full, meta) {
             const price = (full['final_price'] !== null && full['final_price'] !== undefined) ? full['final_price'] : '';
             return `<span class="subscription-price">${price}</span>`;
@@ -457,8 +479,8 @@ document.addEventListener('DOMContentLoaded', function (e) {
           display: DataTable.Responsive.display.modal({
             header: function (row) {
               const data = row.data();
-              // Use customer name if available, else id
-              return 'Details of ' + (data['customer'] || `Subscription #${data['id']}`);
+              // Use customer_name if available, else id
+              return 'Details of ' + (data['customer_name'] || `Subscription #${data['id']}`);
             }
           }),
           type: 'column',
@@ -750,8 +772,12 @@ document.addEventListener('DOMContentLoaded', function (e) {
           return response.text();
         })
         .then(status => {
-          // Refresh DataTable
-          dt_subscription_table && new DataTable(dt_subscription_table).draw();
+          // Refresh DataTable using existing instance
+          if (typeof dt_subscription !== 'undefined' && dt_subscription) {
+            dt_subscription.draw();
+          } else if (dt_subscription_table) {
+            new DataTable(dt_subscription_table).draw();
+          }
 
           // Hide offcanvas
           const offcanvasInstance = bootstrap.Offcanvas.getInstance(offCanvasForm);
@@ -793,8 +819,6 @@ document.addEventListener('DOMContentLoaded', function (e) {
 
   // Phone mask initialization (if you have phone fields)
   const phoneMaskList = document.querySelectorAll('.phone-mask');
-
-  // Phone Number
   if (phoneMaskList) {
     phoneMaskList.forEach(function (phoneMask) {
       phoneMask.addEventListener('input', event => {

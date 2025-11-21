@@ -30,6 +30,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('payments');
+        Schema::table('payments', function (Blueprint $table) {
+        $table->dropColumn(['order_ref', 'paid_at']);
+    });
     }
 };

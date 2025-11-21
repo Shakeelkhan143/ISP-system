@@ -84,17 +84,21 @@ document.addEventListener('DOMContentLoaded', function () {
       // 0: control, 1: ID (fake_id), 2: Invoice, 3: Customer, 4: Transaction ID, 5: Amount,
       // 6: Method, 7: Payment Date, 8: Status, 9: Actions
       columns: [
-        { data: 'id' },            
-        { data: 'fake_id' },       
-        { data: 'invoice_number' },
-        { data: 'customer_name' }, 
-        { data: 'txn_id' },        
-        { data: 'amount_paid' },   
-        { data: 'payment_method' },
-        { data: 'payment_date' },  
-        { data: 'status' },        
-        { data: 'action' }         
-      ],
+  { data: 'id' },            
+  { data: 'fake_id' },       
+  { data: 'invoice_number' },
+  { data: 'customer_name' }, 
+  { data: 'txn_id' },        
+  { data: 'amount_paid' },   
+  { data: 'payment_method' },
+  { data: 'payment_date' },  
+  { data: 'status' },
+
+  // ✅ NEW COLUMN ADDED HERE
+  { data: 'online_payment', orderable: false, searchable: false },
+
+  { data: 'action', orderable: false, searchable: false }
+],
       columnDefs: [
         {
           className: 'control',
@@ -104,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
           targets: 0,
           render: function () { return ''; }
         },
-        {
+       {
           // ID column (fake index)
           targets: 1,
           searchable: false,
@@ -193,6 +197,23 @@ document.addEventListener('DOMContentLoaded', function () {
             if (lower === 'pending') return `<span class="badge bg-warning">${s}</span>`;
             if (lower === 'failed') return `<span class="badge bg-danger">${s}</span>`;
             return `<span class="badge bg-secondary">${s}</span>`;
+          }
+        },
+        {
+          targets: 9, // ✅ index of new column
+          title: "Online Payment",
+          orderable: false,
+          searchable: false,
+          className: "text-center",
+          render: function (data, type, full) {
+            return `
+              <button class="btn btn-sm btn-success pay-online-btn"
+                      data-customer="${full.customer_id}"
+                      data-invoice="${full.invoice_id}"
+                      data-amount="${full.amount_paid}">
+                Pay Online
+              </button>
+            `;
           }
         },
         {
@@ -370,6 +391,22 @@ document.addEventListener('DOMContentLoaded', function () {
           .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to load payment.' }));
       }
     });
+
+    // ✅ Pay Online Handler
+document.addEventListener("click", function (e) {
+  if (e.target.closest(".pay-online-btn")) {
+    const btn = e.target.closest(".pay-online-btn");
+
+    const customer = btn.dataset.customer;
+    const invoice  = btn.dataset.invoice;
+    const amount   = btn.dataset.amount;
+
+    const url = `/pay/easypaisa?customer=${customer}&invoice=${invoice}&amount=${amount}`;
+
+    window.location.href = url;
+  }
+});
+
 
     // Add new - reset
     const addNewBtn = document.querySelector('.add-new');

@@ -1,11 +1,10 @@
 {
   "menu": [
     {
-      "url": "/",
-      "name": "Home",
-      "icon": "menu-icon icon-base ti tabler-smart-home",
-      "slug": "pages-home"
-    },
+          "url": "/",
+          "name": "Dashboard",
+          "slug": "dashboard-analytics"
+        },
     {
       "url": "/users",
       "icon": "menu-icon icon-base fas fa-user",
@@ -49,10 +48,23 @@
       "slug": "payments"
     },
     {
+      "url": "/areas",
+      "icon": "menu-icon icon-base ti tabler-box-seam",
+      "name": "Area",
+      "slug": "areas"
+    },
+    {
+      "url": "/technicians",
+      "icon": "menu-icon icon-base ti tabler-box-seam",
+      "name": "Technicians",
+      "slug": "technicians"
+    },
+    {
       "url": "/inventory",
       "icon": "menu-icon icon-base ti tabler-box-seam",
       "name": "Inventory",
       "slug": "inventory"
     }
+    
   ]
 }

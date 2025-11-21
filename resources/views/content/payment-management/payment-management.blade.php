@@ -34,6 +34,7 @@
 @endsection
 
 @section('content')
+
 <div class="row g-6 mb-6">
   <div class="col-sm-6 col-xl-3">
     <div class="card">
@@ -56,6 +57,7 @@
       </div>
     </div>
   </div>
+
   <div class="col-sm-6 col-xl-3">
     <div class="card">
       <div class="card-body">
@@ -77,6 +79,7 @@
       </div>
     </div>
   </div>
+
   <div class="col-sm-6 col-xl-3">
     <div class="card">
       <div class="card-body">
@@ -98,6 +101,7 @@
       </div>
     </div>
   </div>
+
   <div class="col-sm-6 col-xl-3">
     <div class="card">
       <div class="card-body">
@@ -127,17 +131,22 @@
     <h5 class="card-title mb-0">Search Filter</h5>
   </div>
   <div class="card-datatable">
-    <table class="datatables-payments table border-top">
+    <table class="datatables-payments table">
       <thead>
         <tr>
           <th></th>
-          <th>Invoice ID</th>
+          <th>ID</th>
+          <th>Invoice</th>
           <th>Customer</th>
           <th>Transaction ID</th>
           <th>Amount</th>
-          <th>Payment Method</th>
+          <th>Method</th>
           <th>Payment Date</th>
           <th>Status</th>
+
+          <!-- ✅ NEW COLUMN -->
+          <th>Online Pay</th>
+
           <th>Actions</th>
         </tr>
       </thead>
@@ -152,7 +161,9 @@
     </div>
 
     <div class="offcanvas-body mx-0 flex-grow-0 p-6 h-100">
+
       <form id="addPaymentForm" class="add-new-payment pt-0">
+
         <input type="hidden" name="payment_id" id="payment_id">
 
         <div class="mb-4">
@@ -211,8 +222,55 @@
 
         <button type="submit" class="btn btn-primary me-3 data-submit">Submit</button>
         <button type="reset" class="btn btn-label-danger" data-bs-dismiss="offcanvas">Cancel</button>
+
       </form>
     </div>
   </div>
 </div>
+@endsection
+
+{{-- ✅ ADD ONLINE PAY SCRIPT --}}
+@section('scripts')
+<script>
+document.addEventListener("click", function(e) {
+
+    if (e.target.classList.contains("payOnlineBtn")) {
+
+        let btn = e.target;
+
+        let customer_id = btn.dataset.customer;
+        let invoice_id  = btn.dataset.invoice;
+        let amount      = btn.dataset.amount;
+
+        fetch("{{ route('payment.initiate') }}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": "{{ csrf_token() }}"
+            },
+            body: JSON.stringify({
+                customer_id: customer_id,
+                invoice_id: invoice_id,
+                amount: amount
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+
+            if (data.status === "success") {
+
+                const payload = data.payload;
+
+                window.location.href =
+                    `https://easypay.easypaisa.com.pk/easypay/Index.jsf?` +
+                    `storeId=${payload.storeId}&` +
+                    `orderRefNum=${payload.orderRefNum}&` +
+                    `paymentId=${payload.paymentId}&` +
+                    `amount=${payload.amount}&` +
+                    `returnUrl=${payload.returnUrl}`;
+            }
+        });
+    }
+});
+</script>
 @endsection

@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use App\Models\Payment;
 use App\Models\Customer;
 use App\Models\Invoice;
+use Carbon\Carbon;
 
 class PaymentController extends Controller
 {
@@ -37,18 +38,18 @@ class PaymentController extends Controller
     }
 
     /**
-     * Display a listing of the resource (for DataTables).
+     * Display payments for DataTables
      */
     public function index(Request $request): JsonResponse
     {
         $columns = [
             1 => 'id',
-            2 => 'customer_id',
-            3 => 'invoice_id',
-            4 => 'payment_date',
-            5 => 'txn_id',
-            6 => 'amount_paid',
-            7 => 'payment_method',
+            2 => 'invoice_id',
+            3 => 'customer_id',
+            4 => 'txn_id',
+            5 => 'amount_paid',
+            6 => 'payment_method',
+            7 => 'payment_date',
             8 => 'status',
         ];
 
@@ -62,52 +63,60 @@ class PaymentController extends Controller
 
         $query = Payment::with(['customer', 'invoice']);
 
-        // 🔍 Search handling
-        if (!empty($request->input('search.value'))) {
-            $search = $request->input('search.value');
-
+        if ($search = $request->input('search.value')) {
             $query->where(function ($q) use ($search) {
-                $q->where('txn_id', 'LIKE', "%{$search}%")
-                    ->orWhere('payment_method', 'LIKE', "%{$search}%")
-                    ->orWhere('status', 'LIKE', "%{$search}%")
+                $q->where('txn_id', 'LIKE', "%$search%")
+                    ->orWhere('payment_method', 'LIKE', "%$search%")
+                    ->orWhere('status', 'LIKE', "%$search%")
                     ->orWhereHas('customer', function ($c) use ($search) {
-                        $c->where('name', 'LIKE', "%{$search}%");
+                        $c->where('customer_name', 'LIKE', "%$search%");
                     })
                     ->orWhereHas('invoice', function ($i) use ($search) {
-                        $i->where('id', 'LIKE', "%{$search}%");
+                        $i->where('id', 'LIKE', "%$search%");
                     });
             });
 
             $totalFiltered = $query->count();
         }
 
-        $payments = $query
-            ->orderBy($order, $dir)
-            ->offset($start)
-            ->limit($limit)
-            ->get();
+        $payments = $query->orderBy($order, $dir)->offset($start)->limit($limit)->get();
 
         $data = [];
         $ids = $start;
 
         foreach ($payments as $payment) {
+
+            $actionBtn = '
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-icon edit-record" 
+                data-id="'.$payment->id.'" data-bs-toggle="offcanvas" 
+                data-bs-target="#offcanvasAddPayment">
+                    <i class="ti tabler-edit icon-18px"></i>
+                </button>
+
+                <button class="btn btn-sm btn-icon delete-record" data-id="'.$payment->id.'">
+                    <i class="ti tabler-trash icon-18px"></i>
+                </button>
+            </div>';
+
             $data[] = [
                 'id' => $payment->id,
                 'fake_id' => ++$ids,
+                'invoice_number' => $payment->invoice ? 'INV-'.$payment->invoice->id : 'N/A',
                 'customer_name' => $payment->customer->customer_name ?? 'N/A',
-                'invoice_number' => $payment->invoice ? 'INV-' . $payment->invoice->id : 'N/A',
-                'payment_date' => $payment->payment_date ?? 'N/A',
                 'txn_id' => $payment->txn_id ?? 'N/A',
                 'amount_paid' => number_format($payment->amount_paid, 2),
                 'payment_method' => $payment->payment_method ?? 'N/A',
-                'status' => ucfirst($payment->status ?? 'N/A'),
+                'payment_date' => $payment->payment_date ?? 'N/A',
+                'status' => ucfirst($payment->status),
+                'action' => $actionBtn
             ];
         }
 
         return response()->json([
             'draw' => intval($request->input('draw')),
-            'recordsTotal' => intval($totalData),
-            'recordsFiltered' => intval($totalFiltered),
+            'recordsTotal' => $totalData,
+            'recordsFiltered' => $totalFiltered,
             'data' => $data,
         ]);
     }
@@ -129,6 +138,7 @@ class PaymentController extends Controller
             'remarks' => 'nullable|string',
             'status' => 'required|string',
         ]);
+
         if ($paymentID) {
             Payment::where('id', $paymentID)->update($validated);
             return response()->json(['message' => 'Updated']);
@@ -139,7 +149,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Edit payment (for modal form).
+     * Edit payment record
      */
     public function edit($id): JsonResponse
     {
@@ -148,11 +158,125 @@ class PaymentController extends Controller
     }
 
     /**
-     * Delete payment.
+     * Delete payment
      */
     public function destroy($id)
     {
         Payment::where('id', $id)->delete();
         return response()->json('Deleted');
     }
+
+    /* ------------------------------------------------------
+    ✅ ✅ ONLINE EASYPAY PAYMENT + AUTO UPDATE
+    ------------------------------------------------------ */
+
+    public function initiatePayment(Request $request)
+    {
+        $payment = Payment::create([
+            'customer_id' => $request->customer_id,
+            'invoice_id' => $request->invoice_id,
+            'payment_date' => now(),
+            'amount_paid' => $request->amount,
+            'status' => 'pending',
+            'order_ref' => "ORD-" . time(),
+        ]);
+
+        $callbackUrl = route('payment.callback');
+
+        $payload = [
+            "storeId" => env('EASYPAY_STORE_ID'),
+            "amount" => $payment->amount_paid,
+            "paymentId" => $payment->id,
+            "orderRefNum" => $payment->order_ref,
+            "returnUrl" => $callbackUrl,
+        ];
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Payment initiated',
+            'payload' => $payload
+        ]);
+    }
+
+    /**
+     * ✅ Auto update when EasyPaisa sends callback
+     */
+    public function paymentCallback(Request $request)
+    {
+        $payment = Payment::find($request->paymentId);
+
+        if (!$payment) {
+            return response()->json(['error' => 'Payment not found'], 404);
+        }
+
+        if ($request->status === "PAID") {
+
+            $payment->update([
+                'status' => 'paid',
+                'paid_at' => now(),
+                'txn_id' => $request->transactionId ?? 'N/A'
+            ]);
+
+            // ✅ Auto mark invoice as paid
+            if ($payment->invoice_id) {
+                Invoice::where('id', $payment->invoice_id)
+                    ->update(['payment_status' => 'paid']);
+            }
+
+        } else {
+            $payment->update([
+                'status' => 'failed'
+            ]);
+        }
+
+        return response()->json(['message' => 'Payment status updated']);
+    }
+
+    public function redirectToEasyPaisa(Request $request)
+{
+    $customer_id = $request->customer;
+    $invoice_id  = $request->invoice;
+    $amount      = $request->amount;
+
+    // ✅ Generate EasyPaisa required values
+    $payload = [
+        "storeId"     => "12345",
+        "orderRefNum" => "INV-" . $invoice_id . "-" . time(),
+        "paymentId"   => uniqid("EP_"),
+        "amount"      => $amount,
+        "returnUrl"   => route('payment.easypaisa.callback')
+    ];
+
+    // ✅ Redirect to Easypaisa Payment Page
+    $url = "https://easypay.easypaisa.com.pk/easypay/Index.jsf?" .
+        "storeId={$payload['storeId']}&" .
+        "orderRefNum={$payload['orderRefNum']}&" .
+        "paymentId={$payload['paymentId']}&" .
+        "amount={$payload['amount']}&" .
+        "returnUrl={$payload['returnUrl']}";
+
+    return redirect()->away($url);
+}
+
+
+public function easyPaisaCallback(Request $request)
+{
+    // Easypaisa will send transaction result here
+    // You need to verify its success or failure
+
+    // Example:
+    $response = $request->all();
+
+    // Check if payment was successful
+    if ($request->status == "success") {
+
+        // Update your invoice/payment status
+        // Invoice::where('id', $request->orderRefNum)->update(['status' => 'paid']);
+
+        return "Payment Successful!";
+    }
+
+    return "Payment Failed!";
+}
+
 }
