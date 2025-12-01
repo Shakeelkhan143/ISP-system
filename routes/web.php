@@ -33,7 +33,7 @@ use App\Http\Controllers\Dashboard\Analytics as DashboardAnalytics;
 
 // ...existing code...
 
-Route::get('/', [DashboardAnalytics::class, 'index'])->name('dashboard');
+Route::redirect('/', '/login')->name('dashboard');
 Route::get('/dashboard/analytics', [DashboardAnalytics::class, 'index'])->name('dashboard-analytics');
 Route::resource('/user-list', UserController::class);
 Route::get('/users', [UserController::class, 'UserManagement'])->name('users');
